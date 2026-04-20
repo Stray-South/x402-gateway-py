@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://x402-gateway.stray-south.com/schemas/pricing_flat_token_v0.schema.json",
+  "title": "Pricing Model Config: flat+token@v0",
+  "description": "Normative algorithm: price = flat_fee + (input_tokens * input_price_per_token) + (output_tokens * output_price_per_token) + (tool_calls * tool_call_price). All arithmetic in Python Decimal with ROUND_HALF_UP to 8 decimal places. When meter is empty (0 input, 0 output, 0 tool_calls), price MUST equal flat_fee.",
+  "type": "object",
+  "required": [
+    "model_id",
+    "model_version",
+    "description",
+    "params",
+    "test_vectors"
+  ],
+  "properties": {
+    "model_id": {
+      "type": "string",
+      "const": "flat+token@v0"
+    },
+    "model_version": { "type": "string" },
+    "description": {
+      "type": "string",
+      "minLength": 8,
+      "description": "Normative algorithm description. This is the authoritative specification of the pricing formula."
+    },
+    "params": {
+      "type": "object",
+      "required": [
+        "flat_fee",
+        "input_price_per_token",
+        "output_price_per_token",
+        "tool_call_price",
+        "currency",
+        "rounding_mode",
+        "decimal_places"
+      ],
+      "properties": {
+        "flat_fee": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?$"
+        },
+        "input_price_per_token": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?$"
+        },
+        "output_price_per_token": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?$"
+        },
+        "tool_call_price": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?$"
+        },
+        "currency": { "type": "string" },
+        "rounding_mode": {
+          "type": "string",
+          "const": "ROUND_HALF_UP"
+        },
+        "decimal_places": {
+          "type": "integer",
+          "const": 8
+        }
+      },
+      "additionalProperties": false
+    },
+    "test_vectors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["input_tokens", "output_tokens", "tool_calls", "expected_price"],
+        "properties": {
+          "input_tokens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "output_tokens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tool_calls": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expected_price": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]+)?$"
+          },
+          "description": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "contains": {
+        "description": "MUST include the empty-meter edge case: 0 input, 0 output, 0 tool_calls => price == flat_fee.",
+        "type": "object",
+        "properties": {
+          "input_tokens": { "const": 0 },
+          "output_tokens": { "const": 0 },
+          "tool_calls": { "const": 0 }
+        },
+        "required": ["input_tokens", "output_tokens", "tool_calls"]
+      }
+    }
+  },
+  "additionalProperties": false
+}

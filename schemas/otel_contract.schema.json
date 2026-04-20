@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://x402-gateway.stray-south.com/schemas/otel_contract.schema.json",
+  "title": "OTel gen_ai Span Contract for Cognitive Metering",
+  "description": "Subset of OpenTelemetry gen_ai.* semantic convention attributes consumed by x402-gateway meter. Tier 0 requires only token counts. Tier 1 adds model and tool_calls.",
+  "type": "object",
+  "properties": {
+    "gen_ai.usage.input_tokens": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of input tokens consumed (Tier 0)"
+    },
+    "gen_ai.usage.output_tokens": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of output tokens generated (Tier 0)"
+    },
+    "gen_ai.request.model": {
+      "type": "string",
+      "description": "Model requested by client (Tier 1)"
+    },
+    "gen_ai.response.model": {
+      "type": "string",
+      "description": "Model actually used for response (Tier 1)"
+    },
+    "gen_ai.tool.call.id": {
+      "type": "string",
+      "description": "Tool call identifier (Tier 1, used for tool_calls count)"
+    },
+    "gen_ai.operation.name": {
+      "type": "string",
+      "description": "Operation name (chat, completion, embedding, etc.)"
+    },
+    "gen_ai.provider.name": {
+      "type": "string",
+      "description": "AI provider name (anthropic, openai, etc.)"
+    }
+  },
+  "x-tier-definitions": {
+    "tier_0": {
+      "description": "Minimum viable meter: token counts only",
+      "required_attributes": [
+        "gen_ai.usage.input_tokens",
+        "gen_ai.usage.output_tokens"
+      ]
+    },
+    "tier_1": {
+      "description": "Token counts + model identification + tool call count",
+      "required_attributes": [
+        "gen_ai.usage.input_tokens",
+        "gen_ai.usage.output_tokens",
+        "gen_ai.request.model"
+      ],
+      "optional_attributes": [
+        "gen_ai.response.model",
+        "gen_ai.tool.call.id",
+        "gen_ai.operation.name",
+        "gen_ai.provider.name"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

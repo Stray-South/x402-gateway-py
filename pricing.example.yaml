@@ -1,0 +1,28 @@
+# x402-gateway Operator Pricing Configuration
+# Rates in "per 1K tokens" for human readability.
+# Internal computations use per-token decimal strings.
+
+version: "0.1.0"
+currency: USD
+
+default:
+  flat_fee: "0.01"
+  input_price_per_1k: "3.00"       # $3.00 per 1K input tokens
+  output_price_per_1k: "15.00"     # $15.00 per 1K output tokens
+  tool_call_price: "0.005"         # $0.005 per tool call
+
+# Per-model overrides (keyed by gen_ai.request.model)
+# Only specified fields are overridden; others inherit from default.
+models:
+  "claude-sonnet-4-20250514":
+    input_price_per_1k: "3.00"
+    output_price_per_1k: "15.00"
+  "claude-opus-4-20250514":
+    input_price_per_1k: "15.00"
+    output_price_per_1k: "75.00"
+  "gpt-4o":
+    input_price_per_1k: "2.50"
+    output_price_per_1k: "10.00"
+  "claude-3-haiku-20240307":
+    input_price_per_1k: "0.25"
+    output_price_per_1k: "1.25"

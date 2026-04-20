@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "x402-gateway"
+version = "0.1.0"
+description = "HTTP 402 payment gateway for AI services. Challenge, meter, price, receipt."
+requires-python = ">=3.9"
+license = {text = "Apache-2.0"}
+authors = [{name = "Logan Freeman"}]
+readme = "README.md"
+urls = {Homepage = "https://github.com/Stray-South/x402-gateway-py"}
+dependencies = [
+    "rfc8785>=0.1.2",
+    "PyNaCl>=1.5.0",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+    "pytest-asyncio>=0.21",
+    "jsonschema>=4.20",
+    "hypothesis>=6.0",
+]
+server = [
+    "fastapi>=0.104",
+    "uvicorn[standard]>=0.24",
+    "pydantic>=2.5",
+    "httpx>=0.25",
+]
+client = [
+    "httpx>=0.25",
+]
+
+[project.scripts]
+x402 = "x402_gateway.cli.main:main"
+
+[tool.setuptools.packages.find]
+include = ["x402_gateway*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "mvp_gate: MVP gate tests that must pass before ship",
+]

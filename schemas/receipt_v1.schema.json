@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://x402-gateway.stray-south.com/schemas/receipt_v1.schema.json",
+  "title": "x402 Cognitive Meter Receipt v1",
+  "type": "object",
+  "required": [
+    "receipt_id",
+    "spec_version",
+    "timestamp",
+    "resource",
+    "meter",
+    "pricing",
+    "amount",
+    "currency",
+    "signature"
+  ],
+  "properties": {
+    "receipt_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "spec_version": {
+      "type": "string",
+      "const": "receipt-v1"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "resource": {
+      "type": "string",
+      "description": "URI of the metered resource"
+    },
+    "meter": {
+      "type": "object",
+      "required": ["tier", "source"],
+      "properties": {
+        "tier": {
+          "type": "integer",
+          "enum": [0, 1]
+        },
+        "source": {
+          "type": "string",
+          "enum": ["otel_span", "server_observed"]
+        },
+        "input_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tool_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "model": {
+          "type": "string"
+        },
+        "enrichment": {
+          "type": "object",
+          "description": "Optional Tier 2 enrichment fields. Absent when the upstream enrichment service is unavailable (D12).",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "pricing": {
+      "type": "object",
+      "required": ["model_id", "model_version"],
+      "properties": {
+        "model_id": { "type": "string" },
+        "model_version": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "amount": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]{1,8})?$",
+      "description": "Decimal string, ROUND_HALF_UP, 8 decimal places max"
+    },
+    "currency": {
+      "type": "string"
+    },
+    "signature": {
+      "type": "object",
+      "required": ["algorithm", "key_id", "value"],
+      "properties": {
+        "algorithm": { "type": "string" },
+        "key_id": { "type": "string" },
+        "value": {
+          "type": "string",
+          "description": "Base64-encoded signature over JCS-canonicalized receipt body"
+        }
+      },
+      "additionalProperties": false
+    },
+    "payment_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "SHA-256 hash of the payment proof that funded this receipt (M4: receipt-to-payment binding)"
+    },
+    "settlement_tx": {
+      "description": "Settlement transaction ID, or null when facilitator-deferred (D12 upto scheme)",
+      "type": ["string", "null"]
+    }
+  },
+  "additionalProperties": false
+}

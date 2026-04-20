@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://x402-gateway.stray-south.com/schemas/challenge_402.schema.json",
+  "title": "x402 Payment Challenge with Cognitive Meter Extension",
+  "type": "object",
+  "required": [
+    "x402_version",
+    "payment_required",
+    "accepts",
+    "resource",
+    "extensions"
+  ],
+  "properties": {
+    "x402_version": {
+      "type": "string",
+      "const": "1"
+    },
+    "payment_required": {
+      "type": "object",
+      "required": ["amount", "currency", "recipient"],
+      "properties": {
+        "amount": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]{1,8})?$"
+        },
+        "currency": { "type": "string" },
+        "recipient": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "accepts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["scheme"],
+        "properties": {
+          "scheme": { "type": "string" },
+          "network": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "resource": { "type": "string" },
+    "max_timeout_seconds": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "extensions": {
+      "type": "object",
+      "required": ["cognitive_meter"],
+      "properties": {
+        "cognitive_meter": {
+          "type": "object",
+          "required": ["pricing_model", "meter_tiers", "receipt_signed"],
+          "properties": {
+            "pricing_model": {
+              "type": "string",
+              "const": "flat+token@v0"
+            },
+            "meter_tiers": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "enum": [0, 1]
+              }
+            },
+            "receipt_signed": {
+              "type": "boolean",
+              "const": true
+            },
+            "estimation": {
+              "type": "object",
+              "description": "Pre-request cost estimate based on request parameters",
+              "properties": {
+                "estimated_tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "estimated_amount": { "type": "string" },
+                "currency": { "type": "string" }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
